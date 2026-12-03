@@ -32,10 +32,15 @@ def _load_api_key() -> str:
     widget_val = dbutils.widgets.get("api_key")
     if widget_val:
         return widget_val
-    # 2. Local secrets file — created manually in Databricks, never committed
+    # 2. Workspace home secrets file — /Workspace/Users/<email>/.coingecko/secrets.json
+    #    Created once via: os.makedirs + open(..., "w") in any notebook cell
+    #    Outside the git repo — no commit risk
     try:
-        raw = dbutils.fs.head("dbfs:/FileStore/coingecko/secrets.json")
-        return json.loads(raw)["COINGECKO_API_KEY"]
+        ctx = dbutils.notebook.entry_point.getDbutils().notebook().getContext()
+        username = ctx.userName().get()
+        secrets_path = f"/Workspace/Users/{username}/.coingecko/secrets.json"
+        with open(secrets_path) as f:
+            return json.load(f)["COINGECKO_API_KEY"]
     except Exception:
         pass
     # 3. Env var — available on paid tier via cluster config
@@ -45,7 +50,7 @@ def _load_api_key() -> str:
     raise ValueError(
         "API key not found. Either:\n"
         "  - Enter it in the widget above, or\n"
-        "  - Create dbfs:/FileStore/coingecko/secrets.json with COINGECKO_API_KEY"
+        "  - Run the setup cell to create /Workspace/Users/<you>/.coingecko/secrets.json"
     )
 
 api_key = _load_api_key()
