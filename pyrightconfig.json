@@ -2,9 +2,11 @@
   "pythonVersion": "3.10",
   "venvPath": ".",
   "venv": ".venv",
-  "stubPath": "stubs",
   "extraPaths": ["."],
   "typeCheckingMode": "basic",
   "reportMissingImports": "warning",
-  "reportMissingModuleSource": "none"
+  "reportMissingModuleSource": "none",
+  "exclude": [
+    "notebooks/**"
+  ]
 }
