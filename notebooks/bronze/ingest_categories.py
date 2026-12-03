@@ -22,6 +22,7 @@ dbutils.widgets.text("api_key", "", "CoinGecko API Key (overrides env var)")
 
 import os
 import json
+import pandas as pd
 from pyspark.sql.functions import current_timestamp, lit
 from datetime import datetime, timezone
 from connectors.coingecko import CoinGeckoClient
@@ -67,7 +68,7 @@ categories = client.get_categories()
 print(f"Fetched {len(categories)} categories")
 
 df = (
-    spark.createDataFrame([c.to_record() for c in categories])
+    spark.createDataFrame(pd.DataFrame([c.to_record() for c in categories]))
     .withColumn("_ingested_at", current_timestamp())
     .withColumn("_batch_id", lit(batch_id))
 )

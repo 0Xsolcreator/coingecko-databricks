@@ -23,6 +23,7 @@ dbutils.widgets.text("top_n", "500", "Number of top coins to fetch")
 
 import os
 import json
+import pandas as pd
 from pyspark.sql.functions import current_timestamp, lit
 from datetime import datetime, timezone
 from connectors.coingecko import CoinGeckoClient
@@ -68,8 +69,10 @@ spark.sql("CREATE DATABASE IF NOT EXISTS coingecko_bronze")
 coins = client.get_top_coins(n=top_n)
 print(f"Fetched {len(coins)} coins")
 
+# pandas intermediate step — Spark can't infer types when a column is entirely
+# None across all rows (e.g. max_supply, roi_times). Pandas handles this cleanly.
 df = (
-    spark.createDataFrame([c.to_record() for c in coins])
+    spark.createDataFrame(pd.DataFrame([c.to_record() for c in coins]))
     .withColumn("_ingested_at", current_timestamp())
     .withColumn("_batch_id", lit(batch_id))
 )
