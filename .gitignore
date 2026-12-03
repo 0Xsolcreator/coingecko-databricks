@@ -4,3 +4,6 @@ __pycache__/
 .DS_Store
 *.egg-info/
 .venv/
+
+# Local secrets — created manually in Databricks, never committed
+config/secrets.json

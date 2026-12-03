@@ -106,7 +106,7 @@ notebooks/
 # MAGIC %run ../utils/setup_path
 ```
 
-**API key:** passed via Databricks widget (`dbutils.widgets.text`), never hardcoded.
+**API key:** read from cluster environment variable `COINGECKO_API_KEY` (set once in Compute → cluster → Edit → Advanced → Environment Variables). The widget is a fallback for ad-hoc overrides only. Never hardcoded. On paid tier, migrate to `dbutils.secrets`.
 
 See `docs/decisions/004-notebook-structure.md` for the reasoning.
 
