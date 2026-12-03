@@ -45,11 +45,11 @@ spark.sql("CREATE DATABASE IF NOT EXISTS coingecko_bronze")
 
 # COMMAND ----------
 
-categories_raw = client.get_categories()
-print(f"Fetched {len(categories_raw)} categories")
+categories = client.get_categories()
+print(f"Fetched {len(categories)} categories")
 
 df_categories = (
-    spark.createDataFrame(categories_raw)
+    spark.createDataFrame([c.to_record() for c in categories])
     .withColumn("_ingested_at", current_timestamp())
     .withColumn("_batch_id", lit(batch_id))
 )
@@ -69,19 +69,11 @@ print(f"Written {df_categories.count()} rows → coingecko_bronze.categories")
 
 # COMMAND ----------
 
-coins_raw = client.get_top_coins(n=500)
-print(f"Fetched {len(coins_raw)} coins")
-
-def flatten_coin(coin: dict) -> dict:
-    flat = {k: v for k, v in coin.items() if k != "roi"}
-    roi = coin.get("roi") or {}
-    flat["roi_times"]      = roi.get("times")
-    flat["roi_currency"]   = roi.get("currency")
-    flat["roi_percentage"] = roi.get("percentage")
-    return flat
+coins = client.get_top_coins(n=500)
+print(f"Fetched {len(coins)} coins")
 
 df_coins = (
-    spark.createDataFrame([flatten_coin(c) for c in coins_raw])
+    spark.createDataFrame([c.to_record() for c in coins])
     .withColumn("_ingested_at", current_timestamp())
     .withColumn("_batch_id", lit(batch_id))
 )

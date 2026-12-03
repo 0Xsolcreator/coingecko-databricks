@@ -1,12 +1,13 @@
 import time
 from typing import List
 from connectors.coingecko.base import CoinGeckoBase
+from connectors.coingecko.coins.models import CoinMarket
 
 
 class CoinsClient(CoinGeckoBase):
 
     def get_coins_markets(self, page: int = 1, per_page: int = 250,
-                          category: str = None) -> List[dict]:
+                          category: str = None) -> List[CoinMarket]:
         """Coins with full market data. Optionally filter by category slug."""
         params = {
             "vs_currency": "usd",
@@ -18,9 +19,10 @@ class CoinsClient(CoinGeckoBase):
         }
         if category:
             params["category"] = category
-        return self._get("coins/markets", params)
+        raw = self._get("coins/markets", params)
+        return [CoinMarket.model_validate(item) for item in raw]
 
-    def get_top_coins(self, n: int = 500) -> List[dict]:
+    def get_top_coins(self, n: int = 500) -> List[CoinMarket]:
         """Fetch top N coins by market cap, handling pagination and rate limits."""
         coins, page, per_page = [], 1, 250
         while len(coins) < n:
